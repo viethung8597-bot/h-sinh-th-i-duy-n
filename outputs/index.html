@@ -71,6 +71,24 @@
             }
         }
 
+        @keyframes duyenSpin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes duyenFloatIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0)
+            }
+        }
+
         @keyframes fadeUp {
             from {
                 opacity: 0;
@@ -115,7 +133,7 @@
     <script type="text/babel" data-presets="react">
         const { useState, useEffect, useCallback, useRef } = React;
 
-        const APP_VERSION = "3.5.2";
+        const APP_VERSION = "3.5.9";
         const C = { bg: "#FBF1F1", bg2: "#F8E8E4", primary: "#E89A8E", pd: "#D4807A", brown: "#776B66", gold: "#F0C49B", gd: "#D4A574", white: "#F9F7F5", lav: "#E0E2EE", text: "#3D3530", tl: "#9A8E89", ov: "rgba(232,154,142,0.12)", ok: "#7BC67E", no: "#E85D5D", blue: "#5B9BD5", rg: "#C97A72" };
 
         const DISTRICTS = {
@@ -169,10 +187,10 @@
         ];
 
         const BOXES = [
-            { id: "basic", name: "Duyên Box Mini", cost: 30, color: C.lav, emoji: "📦", tagline: "Món quà nhỏ, niềm vui lớn", possible: ["🌹 Bông hoa đơn", "🕯️ Nến mini", "💌 Thiệp tay", "🍫 Socola"], highlight: "Có cơ hội nhận Son Duyên Mini!", sold: 2847, rarity: "Phổ biến" },
-            { id: "love", name: "Duyên Box Yêu Thương", cost: 80, color: C.primary, emoji: "🎁", popular: true, tagline: "Hộp quà bất ngờ cho đôi lứa", possible: ["🌹 Bó hoa nhỏ", "💄 Son dưỡng", "🕯️ Nến thơm", "🍫 Socola Bỉ"], highlight: "Có cơ hội nhận Nước Hoa Mini!", sold: 1523, rarity: "Đặc biệt", stock: 48 },
-            { id: "vip", name: "Duyên Box VIP", cost: 200, color: C.gold, emoji: "✨", tagline: "Trải nghiệm sang trọng", possible: ["🌹 Bó hoa cao cấp", "💄 Son thương hiệu", "🌸 Nước hoa 10ml"], highlight: "Có cơ hội nhận Voucher 500K!", sold: 687, rarity: "Hiếm", stock: 15 },
-            { id: "svip", name: "Duyên Box Siêu VIP", cost: 500, color: "#9B8EC4", emoji: "💎", tagline: "Chỉ dành cho người đặc biệt", possible: ["💐 Bó hoa premium", "🌸 Nước hoa 30ml", "👗 Voucher thời trang"], highlight: "Có cơ hội Đêm Khách Sạn 5⭐!", sold: 142, rarity: "Siêu hiếm", stock: 5 },
+            { id: "mini", name: "Duyên Box Mini", cost: 30, color: C.lav, emoji: "📦", tagline: "Gửi một tín hiệu nhỏ", possible: ["🌹 1 bông hoa + thiệp", "🍫 Socola mini", "☕ Cà phê/trà sữa gần nhất", "🕯️ Nến mini", "🎀 Móc khóa dễ thương"], highlight: "Server chọn sản phẩm còn hàng từ shop phù hợp/gần nhất", sold: 2847, rarity: "Mở nhanh mỗi tuần" },
+            { id: "love", name: "Duyên Box Yêu Thương", cost: 80, color: C.primary, emoji: "🎁", popular: true, tagline: "Làm người ấy vui ngay hôm nay", possible: ["💐 Bó hoa mini", "🍰 Tiramisu/bánh cup", "💄 Son dưỡng/hand cream", "🌹 Hoa + thiệp viết sẵn", "🍵 Set trà + nến thơm"], highlight: "Có lời nhắn cá nhân hóa đi kèm", sold: 1523, rarity: "Gửi tặng người thương", stock: 48 },
+            { id: "emotion", name: "Duyên Box Cảm Xúc", cost: 120, color: "#9B8EC4", emoji: "💌", tagline: "Theo tình huống cảm xúc", possible: ["🙏 Tôi muốn xin lỗi", "🥺 Tôi nhớ người ấy", "🎉 Tôi muốn tạo bất ngờ", "☕ Tôi muốn rủ đi hẹn", "🤍 Tôi muốn chăm sóc"], highlight: "Bạn chọn tâm trạng, Duyên chọn món phù hợp", sold: 812, rarity: "Khác biệt nhất", moods: ["Tôi muốn xin lỗi", "Tôi nhớ người ấy", "Tôi muốn tạo bất ngờ", "Tôi muốn rủ đi hẹn", "Tôi muốn chăm sóc người ấy"] },
+            { id: "premium", name: "Duyên Box Premium", cost: 250, color: C.gold, emoji: "✨", tagline: "Khoảnh khắc đặc biệt", possible: ["💐 Bó hoa cao cấp", "🕯️ Set nến thơm + hoa", "🎂 Bánh kem mini + thiệp", "🍽️ Voucher nhà hàng/cafe", "🌸 Nước hoa mini"], highlight: "Ưu tiên trải nghiệm đóng gói đặc biệt", sold: 267, rarity: "Ít mở hơn, giá trị cao hơn", stock: 15 },
         ];
 
         const COIN_PACKS = [
@@ -387,7 +405,14 @@
                 <select id={id} value={value} onChange={e => onChange?.(e.target.value)} style={{ width: "100%", boxSizing: "border-box", border: "1.5px solid #EDE7E4", borderRadius: 12, padding: "11px 14px", fontSize: 16, color: value ? C.text : C.tl, fontFamily: "inherit", outline: "none", background: "#fff" }}><option value="">{ph}</option>{options.map((o, i) => <option key={o} value={o}>{labels ? labels[i] : o}</option>)}</select></div>;
         };
 
-        const Toast_ = ({ msg, v }) => <div style={{ position: "fixed", bottom: 70, left: "50%", transform: `translateX(-50%) translateY(${v ? 0 : 20}px)`, background: "rgba(61,53,48,0.92)", color: "#fff", padding: "10px 20px", borderRadius: 12, fontSize: 15, fontWeight: 600, zIndex: 2000, opacity: v ? 1 : 0, transition: "all 0.3s", pointerEvents: "none", maxWidth: "90%", textAlign: "center" }}>{msg}</div>;
+            const Toast_ = ({ msg, v }) => <div style={{ position: "fixed", bottom: 70, left: "50%", transform: `translateX(-50%) translateY(${v ? 0 : 20}px)`, background: "rgba(61,53,48,0.92)", color: "#fff", padding: "10px 20px", borderRadius: 12, fontSize: 15, fontWeight: 600, zIndex: 2000, opacity: v ? 1 : 0, transition: "all 0.3s", pointerEvents: "none", maxWidth: "90%", textAlign: "center" }}>{msg}</div>;
+            const BusyOverlay_ = ({ msg, v }) => !v ? null : <div style={{ position: "fixed", inset: 0, background: "rgba(61,53,48,0.16)", zIndex: 2100, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "auto", backdropFilter: "blur(1.5px)" }}>
+                <div style={{ width: "min(86%, 310px)", background: "rgba(255,255,255,0.98)", borderRadius: 20, padding: "18px 18px 16px", textAlign: "center", boxShadow: "0 18px 48px rgba(61,53,48,0.20)", border: `1px solid ${C.primary}25`, animation: "duyenFloatIn .22s ease-out" }}>
+                    <div style={{ width: 42, height: 42, borderRadius: "50%", margin: "0 auto 10px", border: `4px solid ${C.primary}35`, borderTopColor: C.primary, animation: "duyenSpin .75s linear infinite" }}></div>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: C.brown }}>{msg || "Đang xử lý..."}</div>
+                    <div style={{ fontSize: 12, color: C.tl, marginTop: 5, lineHeight: 1.45 }}>Vui lòng chờ trong giây lát, app đang xử lý yêu cầu.</div>
+                </div>
+            </div>;
         const AddrPick = ({ city, setCity, d, setD, w, setW, s, setS }) => (<>
             <Sel label="Tỉnh / Thành phố" value={city || ""} onChange={v => { setCity(v); setD(""); setW("") }} options={CITIES} />
             {city && (city === "TP. Hồ Chí Minh"
@@ -478,6 +503,49 @@
                     saveMockUser(updated);
                     return { status: "ok" };
                 }
+                if (action === "getDailyBoxStatus") {
+                    const today = new Date().toDateString();
+                    const rows = LS.load('mockDailyBoxes', []).filter(x => x.phone === phone && x.dateKey === today);
+                    return { status: "ok", dateKey: today, openedCount: rows.length, nextCost: rows.length > 0 ? 5 : 0, lastBox: rows[rows.length - 1] || null };
+                }
+                if (action === "openDailyBox") {
+                    const today = new Date().toDateString();
+                    const rows = LS.load('mockDailyBoxes', []);
+                    const todayRows = rows.filter(x => x.phone === phone && x.dateKey === today);
+                    const cost = todayRows.length ? 5 : 0;
+                    const balance = Number(currentUser?.coins) || 0;
+                    if (balance < cost) return { status: "error", code: "insufficient_balance", message: "Không đủ coin để mở thêm Daily Box", balanceAfter: balance, nextCost: cost };
+                    const updated = { ...currentUser, coins: balance - cost };
+                    if (cost) saveMockUser(updated);
+                    const box = { id: "MOCK_DBD" + Date.now(), phone, dateKey: today, openIndex: todayRows.length + 1, isFree: cost === 0, coinCost: cost, balanceBefore: balance, balanceAfter: balance - cost, dailyType: "advice", title: "💡 Lời khuyên tình cảm", content: "Hôm nay hãy gửi một lời quan tâm thật nhẹ. Đôi khi sự đúng lúc quan trọng hơn món quà lớn.", suggestion: "Nếu muốn tạo bất ngờ, hãy thử Duyên Box Mini.", source: "mock" };
+                    rows.push(box); LS.save('mockDailyBoxes', rows);
+                    return { status: "ok", dailyBox: box, openedCount: box.openIndex, nextCost: 5, balanceAfter: box.balanceAfter };
+                }
+                if (action === "getDuyenBoxCatalog") return { status: "ok", boxes: BOXES };
+                if (action === "getDuyenBoxCandidates") return { status: "ok", box: BOXES.find(b => b.id === params.boxId) || BOXES[0], candidates: [] };
+                if (action === "openDuyenBox") {
+                    const b = BOXES.find(x => x.id === params.boxId) || BOXES[0];
+                    const balance = Number(currentUser?.coins) || 0;
+                    if (balance < b.cost) return { status: "error", code: "insufficient_balance", message: "Không đủ coin", balanceAfter: balance };
+                    const updated = { ...currentUser, coins: balance - b.cost };
+                    saveMockUser(updated);
+                    const order = {
+                        id: "BOX" + Date.now() + "_" + (phone || "").slice(-4),
+                        date: new Date().toLocaleDateString("vi-VN"),
+                        type: "box",
+                        requiresShipping: true,
+                        items: [{ name: b.name + ": Quà bí ẩn", qty: 1, price: b.cost * 2000, boxType: b.id, boxMood: params.mood || "", aiMessage: "Duyên đã chọn một món quà nhỏ phù hợp với khoảnh khắc này." }],
+                        status: "Đang chuẩn bị",
+                        coin: b.cost,
+                        coinReward: 0,
+                        total: b.cost * 2000,
+                        ship: params.ship || {},
+                        note: b.name + (params.mood ? " · " + params.mood : "")
+                    };
+                    const orders = LS.load('orders', []);
+                    LS.save('orders', [order, ...orders]);
+                    return { status: "ok", order, box: b, selectedProduct: { name: "Quà bí ẩn", shopName: "Mock Shop", price: b.cost * 2000 }, aiMessage: order.items[0].aiMessage, aiSource: "mock", balanceAfter: updated.coins, partnerOrderId: order.id + "_SHOP" };
+                }
                 if (action === "logTx") {
                     const amount = Math.abs(Number(params.amount) || 0);
                     const balance = Number(currentUser?.coins) || 0;
@@ -503,13 +571,43 @@
                 return { status: "ok" };
             };
 
+            const DUYEN_BUSY_MESSAGES = {
+                pinLogin: "Đang đăng nhập...",
+                beginPinRegistration: "Đang tạo tài khoản...",
+                update: "Đang lưu thay đổi...",
+                saveOrder: "Đang lưu đơn hàng...",
+                confirmOrderAddr: "Đang xác nhận địa chỉ...",
+                saveTopupRequest: "Đang ghi nhận chuyển khoản...",
+                logTx: "Đang cập nhật Duyên Coin...",
+                save_checkin: "Đang điểm danh nhận coin...",
+                openDailyBox: "Đang mở Duyên Box Daily...",
+                openDuyenBox: "Đang mở Duyên Box...",
+                matchConfirm: "Đang gửi phản hồi...",
+                matchPayRequest: "Đang ghi nhận thanh toán...",
+                addProduct: "Đang đăng sản phẩm...",
+                updateProduct: "Đang lưu sản phẩm...",
+                deleteProduct: "Đang xóa sản phẩm...",
+                updateOrderStatus: "Đang cập nhật trạng thái đơn...",
+                logout: "Đang đăng xuất..."
+            };
+            const dispatchDuyenBusy = detail => {
+                try { window.dispatchEvent(new CustomEvent("duyen:busy", { detail })); } catch (e) {}
+            };
+
             const sheetCall = (params) => {
-                if (LOCAL_TEST_MODE) return mockSheetCall(params);
-                const payload = { client: "duyen-app-v3.5.2", ...params };
+                const payload = { client: "duyen-app-v3.5.9", ...params };
                 const token = LS.load('sessionToken', '');
                 const cachedUser = LS.load('user', null);
                 if (token && !payload.sessionToken) payload.sessionToken = token;
                 if (!payload.phone && cachedUser?.phone) payload.phone = cachedUser.phone;
+                const busyMessage = DUYEN_BUSY_MESSAGES[payload.action] || "";
+                const busyId = busyMessage ? ("busy_" + Date.now() + "_" + Math.random().toString(36).slice(2)) : "";
+                if (busyId) dispatchDuyenBusy({ type: "start", id: busyId, msg: busyMessage });
+                if (LOCAL_TEST_MODE) {
+                    return Promise.resolve()
+                        .then(() => mockSheetCall(payload))
+                        .finally(() => { if (busyId) dispatchDuyenBusy({ type: "end", id: busyId }); });
+                }
                 return fetch(GOOGLE_SHEET_URL, {
                     method: "POST",
                     mode: "cors",
@@ -524,7 +622,7 @@
                         setTimeout(() => window.location.reload(), 50);
                     }
                     return data;
-                });
+                }).finally(() => { if (busyId) dispatchDuyenBusy({ type: "end", id: busyId }); });
             };
 
             /* ═══ KHỞI TẠO STATE TỪ LOCALSTORAGE (cache) ═══ */
@@ -565,7 +663,9 @@
             const [coins, setCoins] = useState(LS.load('coins', 0)); const [cart, setCart] = useState([]); const [favs, setFavs] = useState([]);
             const [orders, setOrders] = useState(LS.load('orders', [])); const [loveDate, setLoveDate] = useState(LS.load('loveDate', ""));
             const [coinHist, setCoinHist] = useState(LS.load('coinHist', [])); const [searchQ, setSearchQ] = useState("");
-            const [toast, setToast] = useState({ msg: "", v: false }); const [checkedIn, setCheckedIn] = useState(() => LS.load('lastCheckin', '') === new Date().toDateString());
+            const [toast, setToast] = useState({ msg: "", v: false });
+            const [serverBusy, setServerBusy] = useState({ count: 0, msg: "" });
+            const [checkedIn, setCheckedIn] = useState(() => LS.load('lastCheckin', '') === new Date().toDateString());
             const [bannerIdx, setBannerIdx] = useState(0);
             const [shipName, setShipName] = useState(""); const [shipPhone, setShipPhone] = useState("");
             const [shipCity, setShipCity] = useState(""); const [shipD, setShipD] = useState(""); const [shipW, setShipW] = useState(""); const [shipSt, setShipSt] = useState(""); const [shipNote, setShipNote] = useState("");
@@ -577,7 +677,11 @@
             const [notifications, setNotifications] = useState([]);
             const [showNotiPanel, setShowNotiPanel] = useState(false);
             const [seenNotiIds, setSeenNotiIds] = useState(LS.load('seenNotiIds', []));
+            const [dailyBox, setDailyBox] = useState(null);
+            const [dailyBoxLoading, setDailyBoxLoading] = useState(false);
             const [boxOpening, setBoxOpening] = useState(false); const [boxResult, setBoxResult] = useState(null);
+            const [selectedBox, setSelectedBox] = useState(null);
+            const [boxMood, setBoxMood] = useState("");
             const [editMode, setEditMode] = useState(false); const [cardFilter, setCardFilter] = useState("all"); const [storeFilter, setStoreFilter] = useState("all");
             const [eName, setEName] = useState(""); const [eCity, setECity] = useState(""); const [eD, setED] = useState(""); const [eW, setEW] = useState(""); const [eSt, setESt] = useState("");
             const [selectedPackage, setSelectedPackage] = useState(null); const [horoTab, setHoroTab] = useState("banMenh");
@@ -586,6 +690,21 @@
             const imageSrcCacheRef = useRef({});
             const productImageComponentRef = useRef(null);
             const show = useCallback(msg => { setToast({ msg, v: true }); setTimeout(() => setToast(t => ({ ...t, v: false })), 2200) }, []); 
+            useEffect(() => {
+                const onBusy = ev => {
+                    const detail = ev.detail || {};
+                    if (detail.type === "start") {
+                        setServerBusy(b => ({ count: b.count + 1, msg: detail.msg || b.msg || "Đang xử lý..." }));
+                    } else if (detail.type === "end") {
+                        setServerBusy(b => {
+                            const nextCount = Math.max(0, b.count - 1);
+                            return { count: nextCount, msg: nextCount > 0 ? b.msg : "" };
+                        });
+                    }
+                };
+                window.addEventListener("duyen:busy", onBusy);
+                return () => window.removeEventListener("duyen:busy", onBusy);
+            }, []);
             const STORE_CATEGORIES = ["Làm đẹp", "Thời trang", "Sức khỏe", "Quà tặng", "Phụ kiện", "Nước hoa"];
             const PARTNER_ORDER_STATUSES = ["Đang chuẩn bị", "Đang giao hàng", "Giao hàng thành công"];
             const parseJsonList = value => {
@@ -1053,6 +1172,36 @@
                     return false;
                 }
             };
+            const loadDailyBoxStatus = async () => {
+                if (!user?.phone || authStep !== "done") return;
+                try {
+                    const res = await sheetCall({ action: "getDailyBoxStatus", phone: user.phone });
+                    if (res?.status === "ok") setDailyBox(res);
+                } catch {}
+            };
+            useEffect(() => {
+                if (tab === "box" && authStep === "done" && user?.phone) loadDailyBoxStatus();
+            }, [tab, authStep, user?.phone]);
+            const openDailyBox = async () => {
+                if (!user?.phone || dailyBoxLoading) return;
+                const nextCost = Number(dailyBox?.nextCost || 0);
+                if (nextCost > 0 && coins < nextCost) { show("Không đủ coin để mở thêm Daily Box!"); return; }
+                setDailyBoxLoading(true);
+                try {
+                    const res = await sheetCall({ action: "openDailyBox", phone: user.phone });
+                    if (res?.status !== "ok") { show(res?.message || "Không mở được Daily Box"); return; }
+                    if (res.balanceAfter !== undefined) setCoins(Number(res.balanceAfter));
+                    if (Number(res.dailyBox?.coinCost) > 0) {
+                        setCoinHist(h => [{ date: dd(), desc: "Mở thêm Duyên Box Daily", amount: -Number(res.dailyBox.coinCost), type: "spend" }, ...h]);
+                    }
+                    setDailyBox({ status: "ok", dateKey: res.dailyBox?.dateKey, openedCount: res.openedCount, nextCost: res.nextCost, lastBox: res.dailyBox });
+                    show(res.dailyBox?.isFree ? "Đã mở Daily Box miễn phí hôm nay!" : "Đã mở thêm Daily Box!");
+                } catch {
+                    show("Lỗi kết nối. Daily Box chưa được mở.");
+                } finally {
+                    setDailyBoxLoading(false);
+                }
+            };
             const cartTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
             const cartCount = cart.reduce((s, i) => s + i.qty, 0);
             const cartCoinBack = cart.reduce((s, i) => s + (i.coinBack || 0) * i.qty, 0);
@@ -1110,25 +1259,49 @@
                 setScreen("orderOk");
                 setSData({ order: o, ec: cartCoinBack })
             };
-            const openBox = async (b) => {
-                if (!(await spend(b.cost, "Mở " + b.name))) return;
+            const openBox = (b) => {
+                if (coins < b.cost) { show("Chưa đủ coin để mở " + b.name); return; }
+                setSelectedBox(b);
+                setBoxMood(b.id === "emotion" ? (b.moods?.[0] || "") : "");
+                setShipName(user?.name || "");
+                setShipPhone(user?.phone || "");
+                setShipCity(user?.city || "");
+                setShipD(user?.district || "");
+                setShipW(user?.ward || "");
+                setShipSt(user?.street || "");
+                setShipNote("");
+                setScreen("boxCheckout");
+            };
+            const confirmOpenDuyenBox = async () => {
+                const b = selectedBox;
+                if (!b) return;
+                if (!shipName || !/^0\d{9}$/.test(shipPhone) || !shipCity || !shipD || !shipW || !shipSt) {
+                    show("Vui lòng điền đủ thông tin người nhận để shop giao trong 2–4h!");
+                    return;
+                }
+                if (b.id === "emotion" && !boxMood) { show("Chọn tâm trạng cho Duyên Box Cảm Xúc nhé"); return; }
                 setBoxOpening(true);
+                setBoxResult(null);
                 setSData(b);
-                setTimeout(() => {
-                    const pool = (Array.isArray(b.possible) && b.possible.length) ? b.possible : ["🎁 Quà bí ẩn"];
-                    const p = pool[Math.floor(Math.random() * pool.length)];
-                    const newOrder = { id: "BOX" + Date.now() + "_" + (user?.phone || "").slice(-4), date: new Date().toLocaleDateString("vi-VN"), items: [{ name: b.name + ": " + p, qty: 1, price: 0 }], status: "Đang chuẩn bị", coin: b.cost, coinReward: 0, type: "box", addressConfirmed: false };
-                    setBoxResult(p);
+                setScreen(null);
+                try {
+                    const ship = { name: shipName, phone: shipPhone, addr: `${shipSt}, ${shipW}, ${shipD}, ${shipCity}`, city: shipCity, district: shipD, ward: shipW, note: shipNote };
+                    const res = await sheetCall({ action: "openDuyenBox", phone: user.phone, boxId: b.id, mood: boxMood, ship });
+                    if (res?.status !== "ok") {
+                        setBoxOpening(false);
+                        show(res?.message || "Chưa mở được Duyên Box");
+                        return;
+                    }
+                    if (res.balanceAfter !== undefined) setCoins(Number(res.balanceAfter));
+                    if (Number(b.cost) > 0) setCoinHist(h => [{ date: dd(), desc: "Mở " + b.name, amount: -Number(b.cost), type: "spend" }, ...h]);
+                    if (res.order) setOrders(o => [res.order, ...o.filter(x => x.id !== res.order.id)]);
+                    setBoxResult(res);
                     setBoxOpening(false);
-                    setOrders(o => [newOrder, ...o]);
-                    setConfirmingOrder(newOrder);
-                    setShipName(user?.name || "");
-                    setShipPhone(user?.phone || "");
-                    setShipCity(user?.city || "");
-                    setShipD(user?.district || "");
-                    setShipW(user?.ward || "");
-                    setShipSt(user?.street || "");
-                }, 2000)
+                    show("Đã mở " + b.name + "!");
+                } catch (e) {
+                    setBoxOpening(false);
+                    show("Lỗi kết nối. Duyên Box chưa được mở.");
+                }
             };
 
             const finishPinLogin = (sheetUserToUse) => {
@@ -1310,16 +1483,16 @@
 
             // Config động với fallback về hardcode
             const cfgCoinPacks = (appConfig?.coinPacks && Array.isArray(appConfig.coinPacks) && appConfig.coinPacks.length) ? appConfig.coinPacks : COIN_PACKS;
-            const cfgBoxes = (appConfig?.boxes && Array.isArray(appConfig.boxes) && appConfig.boxes.length) ? appConfig.boxes.map(b => {
-                // Lấy các field cần cho việc mở box (possible, highlight...) từ BOXES gốc theo id
-                const base = BOXES.find(x => x.id === b.id) || {};
+            const cfgBoxes = BOXES.map(base => {
+                const fromConfig = (appConfig?.boxes && Array.isArray(appConfig.boxes)) ? appConfig.boxes.find(b => b.id === base.id) : null;
+                const b = fromConfig || {};
                 return {
                     ...base,
                     ...b,
-                    color: b.color || base.color || (b.id === "love" ? C.primary : b.id === "vip" ? C.gold : b.id === "svip" ? "#9B8EC4" : C.lav),
+                    color: b.color || base.color,
                     possible: (Array.isArray(b.possible) && b.possible.length) ? b.possible : (base.possible || ["🎁 Quà bí ẩn"])
                 };
-            }) : BOXES;
+            });
             const cfgBank = (appConfig?.bank && appConfig.bank.number) ? appConfig.bank : BANK;
             const cfgNdPackages = (appConfig?.ndPackages && Array.isArray(appConfig.ndPackages) && appConfig.ndPackages.length) ? appConfig.ndPackages : null;
 
@@ -1462,6 +1635,7 @@
 
                         </div>
                         <Toast_ msg={toast.msg} v={toast.v} />
+                        <BusyOverlay_ msg={serverBusy.msg} v={serverBusy.count > 0} />
                     </div>);
 
                 /* AUTH OTHER STEPS — Keep simpler design but consistent */
@@ -1472,6 +1646,7 @@
                             {content}
                         </div>
                         <Toast_ msg={toast.msg} v={toast.v} />
+                        <BusyOverlay_ msg={serverBusy.msg} v={serverBusy.count > 0} />
                     </div>);
 
                 if (authStep === "phone") return authWrap(<>
@@ -1916,6 +2091,11 @@
                                                     <div style={{ fontSize: 11, fontWeight: 700, color: currentStatus === "Giao hàng thành công" ? C.ok : C.blue, background: (currentStatus === "Giao hàng thành công" ? C.ok : C.blue) + "14", padding: "2px 7px", borderRadius: 8 }}>{currentStatus}</div>
                                                 </div>
                                                 <div style={{ fontSize: 12, color: C.text, lineHeight: 1.45 }}>{itemNames || "Đơn hàng Duyên Store"}</div>
+                                                {o.boxType && <div style={{ marginTop: 8, background: "#FFF7E8", borderRadius: 10, padding: "8px 9px", border: `1px solid ${C.gold}44` }}>
+                                                    <div style={{ fontSize: 11, fontWeight: 900, color: C.gold }}>🎁 Đơn Duyên Box {o.boxMood ? "· " + o.boxMood : ""}</div>
+                                                    {o.aiMessage && <div style={{ fontSize: 11, color: C.brown, lineHeight: 1.45, marginTop: 4 }}>Lời nhắn: {o.aiMessage}</div>}
+                                                    {Number(o.shopCoin) > 0 && <div style={{ fontSize: 11, color: C.ok, fontWeight: 800, marginTop: 4 }}>Shop nhận {o.shopCoin} coin sau khi giao thành công {o.shopVnd ? "· đối soát " + fmt(o.shopVnd) : ""}</div>}
+                                                </div>}
                                                 <div style={{ marginTop: 8, background: C.bg2, borderRadius: 10, padding: "8px 9px" }}>
                                                     <div style={{ fontSize: 11, fontWeight: 800, color: C.brown, marginBottom: 3 }}>Người đặt / nhận hàng</div>
                                                     <div style={{ fontSize: 12, color: C.text, fontWeight: 700 }}>{buyerName} · {buyerPhone}</div>
@@ -1986,6 +2166,7 @@
                         {addProductForm}
                         {notiPanel}
                         <Toast_ msg={toast.msg} v={toast.v} />
+                        <BusyOverlay_ msg={serverBusy.msg} v={serverBusy.count > 0} />
                     </div>
                 );
             }
@@ -2033,7 +2214,7 @@
                         </div>
                         <div style={{ padding: "0 12px 6px" }}><div style={{ borderRadius: 14, padding: "12px", color: "#fff", background: banners[bannerIdx].grad, position: "relative", overflow: "hidden", minHeight: 56 }}><div style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", fontSize: 30, opacity: .2 }}>{banners[bannerIdx].emoji}</div><div style={{ fontSize: 15, fontWeight: 800 }}>{banners[bannerIdx].title}</div><div style={{ fontSize: 12, opacity: .9 }}>{banners[bannerIdx].sub}</div></div></div>
                         <div style={{ padding: "6px 12px" }}><div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 5 }}>{[{ l: "Duyên Card", e: "💳", c: C.primary, a: () => setTab("card") }, { l: "Duyên Box", e: "🎁", c: C.gold, a: () => setTab("box") }, { l: "Duyên Store", e: "🛍️", c: C.lav, a: () => setTab("shop") }, { l: "Nạp Coin", e: "🪙", c: C.gold, a: () => setScreen("topup") }, { l: "Nối Duyên", e: "💕", c: "#F5D5D1", a: () => setScreen("noiduyen") }, { l: "Tử Vi", e: "🔮", c: "#E0E2EE", a: () => setScreen("tuvi") }, { l: "Giới Thiệu", e: "🤝", c: "#F5D5D1", a: () => setScreen("referral") }, { l: "Mã QR", e: "📱", c: C.gold, a: () => setScreen("myqr") }].map((c, i) => <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "6px 2px", borderRadius: 10, background: c.c + "18", cursor: "pointer" }} onClick={c.a}><span style={{ fontSize: 20 }}>{c.e}</span><span style={{ fontSize: 11, fontWeight: 600, color: C.text }}>{c.l}</span></div>)}</div></div>
-                        <div style={{ padding: "6px 12px" }}><div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}><span style={{ fontSize: 14, fontWeight: 700 }}>🎁 Duyên Box</span><span style={{ fontSize: 12, color: C.primary, fontWeight: 600, cursor: "pointer" }} onClick={() => setTab("box")}>Tất cả</span></div><div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4 }}>{cfgBoxes.map(b => <div key={b.id} onClick={() => setTab("box")} style={{ minWidth: 130, background: b.color + "18", borderRadius: 12, padding: 10, flexShrink: 0, cursor: "pointer", border: b.popular ? `2px solid ${b.color}` : "1px solid #EDE7E4", textAlign: "center" }}><div style={{ fontSize: 30 }}>{b.emoji}</div><div style={{ fontSize: 12, fontWeight: 700, marginTop: 2 }}>{b.name}</div><div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 3, marginTop: 3 }}>{I.coin(12)}<span style={{ fontSize: 14, fontWeight: 800, color: C.gold }}>{b.cost}</span></div></div>)}</div></div>
+                        <div style={{ padding: "6px 12px" }}><div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}><span style={{ fontSize: 14, fontWeight: 700 }}>🎁 Duyên Box</span><span style={{ fontSize: 12, color: C.primary, fontWeight: 600, cursor: "pointer" }} onClick={() => setTab("box")}>Tất cả</span></div><div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4 }}>{[{ id: "daily", name: "Duyên Box Daily", color: C.gold, emoji: "🌤️", free: true }, ...cfgBoxes].map(b => { const isDaily = b.id === "daily"; return <div key={b.id} onClick={() => setTab("box")} style={{ minWidth: isDaily ? 146 : 130, background: isDaily ? "linear-gradient(135deg,#FFF7E8,#FFF0ED)" : b.color + "18", borderRadius: 12, padding: 10, flexShrink: 0, cursor: "pointer", border: isDaily ? `2px solid ${C.gold}` : "1px solid #EDE7E4", textAlign: "center", position: "relative", boxShadow: isDaily ? "0 6px 18px rgba(240,196,155,0.28)" : "none" }}>{isDaily && <div style={{ position: "absolute", top: 6, right: 6, fontSize: 9, fontWeight: 900, color: C.gd, background: "#fff", borderRadius: 999, padding: "2px 6px", border: `1px solid ${C.gold}55` }}>MỖI NGÀY</div>}<div style={{ fontSize: isDaily ? 32 : 30 }}>{b.emoji}</div><div style={{ fontSize: 12, fontWeight: 800, marginTop: 2, color: isDaily ? C.brown : C.text }}>{b.name}</div><div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 3, marginTop: 3 }}>{isDaily ? <span style={{ fontSize: 14, fontWeight: 900, color: C.ok }}>Free</span> : <>{I.coin(12)}<span style={{ fontSize: 14, fontWeight: 800, color: C.gold }}>{b.cost}</span></>}</div></div> })}</div></div>
                         <div style={{ padding: "6px 12px" }}><div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}><span style={{ fontSize: 14, fontWeight: 700 }}>🛍️ Duyên Store</span><span style={{ fontSize: 12, color: C.primary, fontWeight: 600, cursor: "pointer" }} onClick={() => setTab("shop")}>Tất cả</span></div><div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 8 }}>{(liveProducts.length > 0 ? liveProducts : PRODUCTS).slice(0, 4).map(p => renderPCard(p))}</div></div>
                         <div style={{ height: 10 }} /></>}
 
@@ -2062,12 +2243,34 @@
 
                     {tab === "box" && <div style={{ padding: 12 }}>
                         <div style={{ textAlign: "center", marginBottom: 12 }}><div style={{ fontSize: 34 }}>🎁</div><div style={{ fontSize: 18, fontWeight: 800 }}>Duyên Box</div><div style={{ fontSize: 13, color: C.tl }}>Hộp quà bất ngờ!</div></div>
+                        <div style={{ background: "linear-gradient(135deg,#FFF7E8,#FFF0ED)", borderRadius: 16, padding: 14, marginBottom: 12, border: `1.5px solid ${C.gold}55`, boxShadow: "0 4px 14px rgba(240,196,155,0.16)" }}>
+                            <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                                <div style={{ width: 54, height: 54, borderRadius: 14, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, flexShrink: 0, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>🌤️</div>
+                                <div style={{ flex: 1 }}>
+                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                                        <div style={{ fontSize: 15, fontWeight: 800, color: C.brown }}>Duyên Box Daily</div>
+                                        <div style={{ fontSize: 10, fontWeight: 800, color: C.gold, background: "#fff", borderRadius: 10, padding: "3px 7px" }}>FREE 1 LẦN/NGÀY</div>
+                                    </div>
+                                    <div style={{ fontSize: 12, color: C.tl, lineHeight: 1.5, marginTop: 3 }}>Mỗi ngày mở miễn phí 1 hộp nội dung cá nhân hóa. Mở thêm trong ngày: 5 coin/lần.</div>
+                                    {dailyBox?.lastBox && <div style={{ marginTop: 10, background: "#fff", borderRadius: 12, padding: 10, border: "1px solid #F4E3DA" }}>
+                                        <div style={{ fontSize: 13, fontWeight: 800, color: C.primary }}>{dailyBox.lastBox.title}</div>
+                                        <div style={{ fontSize: 12, color: C.text, lineHeight: 1.55, marginTop: 4 }}>{dailyBox.lastBox.content}</div>
+                                        <div style={{ fontSize: 11, color: C.brown, marginTop: 6, fontWeight: 600 }}>{dailyBox.lastBox.suggestion}</div>
+                                        <div style={{ fontSize: 10, color: dailyBox.lastBox.source === "gemini_2_5_flash" ? C.primary : C.tl, marginTop: 6 }}>{dailyBox.lastBox.source === "gemini_2_5_flash" ? "✨ Gemini đã cá nhân hóa Daily Box này" : "⚙️ Nội dung mẫu dự phòng"}</div>
+                                    </div>}
+                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10, gap: 8 }}>
+                                        <div style={{ fontSize: 11, color: C.tl }}>Hôm nay đã mở <b>{Number(dailyBox?.openedCount || 0)}</b> lần · Lần tới: {Number(dailyBox?.nextCost || 0) === 0 ? "Miễn phí" : "5 coin"}</div>
+                                        <Btn small gold onClick={openDailyBox} disabled={dailyBoxLoading || (Number(dailyBox?.nextCost || 0) > 0 && coins < Number(dailyBox?.nextCost || 0))}>{dailyBoxLoading ? "Đang mở..." : Number(dailyBox?.nextCost || 0) === 0 ? "Mở Daily" : "Mở thêm · 5 coin"}</Btn>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         {cfgBoxes.map(b => <div key={b.id} style={{ background: "#fff", borderRadius: 14, padding: 14, marginBottom: 10, border: b.popular ? `2px solid ${b.color}` : "1px solid #EDE7E4", position: "relative", overflow: "hidden" }}>
                             {b.popular && <div style={{ position: "absolute", top: 0, right: 0, background: b.color, color: "#fff", fontSize: 10, fontWeight: 700, padding: "3px 10px", borderBottomLeftRadius: 10 }}>HOT 🔥</div>}
                             {b.stock && b.stock <= 20 && <div style={{ position: "absolute", top: 0, left: 0, background: C.no, color: "#fff", fontSize: 10, fontWeight: 700, padding: "3px 8px", borderBottomRightRadius: 10 }}>Còn {b.stock}!</div>}
                             <div style={{ display: "flex", gap: 12 }}><div style={{ width: 56, height: 56, borderRadius: 12, background: b.color + "22", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, flexShrink: 0 }}>{b.emoji}</div><div style={{ flex: 1 }}><div style={{ fontSize: 15, fontWeight: 700 }}>{b.name}</div><div style={{ fontSize: 12, color: C.tl, fontStyle: "italic" }}>{b.tagline}</div><div style={{ fontSize: 11, color: C.tl, marginTop: 3 }}>{b.sold.toLocaleString()} đã mở · {b.rarity}</div></div></div>
                             <div style={{ marginTop: 8, background: b.color + "12", borderRadius: 8, padding: "6px 10px" }}><div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4 }}>Có thể nhận:</div><div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>{b.possible.map((it, j) => <span key={j} style={{ fontSize: 11, background: "#fff", borderRadius: 4, padding: "2px 6px", color: C.brown }}>{it}</span>)}</div><div style={{ fontSize: 11, color: C.primary, fontWeight: 600, marginTop: 4 }}>⭐ {b.highlight}</div></div>
-                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}><div style={{ display: "flex", alignItems: "center", gap: 4 }}>{I.coin(18)}<span style={{ fontSize: 20, fontWeight: 800, color: C.gold }}>{b.cost}</span></div><Btn primary={b.id === "love"} gold={b.id === "vip"} purple={b.id === "svip"} onClick={() => openBox(b)} disabled={coins < b.cost}>{coins >= b.cost ? "🎰 Mở" : "Chưa đủ"}</Btn></div>
+                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}><div style={{ display: "flex", alignItems: "center", gap: 4 }}>{I.coin(18)}<span style={{ fontSize: 20, fontWeight: 800, color: C.gold }}>{b.cost}</span></div><Btn primary={b.id === "love"} gold={b.id === "premium"} purple={b.id === "emotion"} onClick={() => openBox(b)} disabled={coins < b.cost}>{coins >= b.cost ? "🎁 Mở" : "Chưa đủ"}</Btn></div>
                         </div>)}</div>}
 
                     {tab === "shop" && <div style={{ padding: 12 }}>
@@ -2101,7 +2304,7 @@
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "space-around", height: 50, background: "#fff", borderTop: "1px solid #f0ebe8", alignItems: "center", flexShrink: 0 }}>
-                    {[{ id: "home", l: "Trang chủ", ic: "🏠" }, { id: "card", l: "Duyên Card", ic: "💳" }, { id: "box", l: "Duyên Box", ic: "🎁" }, { id: "shop", l: "Duyên Store", ic: "🛍️" }, { id: "profile", l: "Tôi", ic: "👤" }].map(t => <div key={t.id} onClick={() => { setTab(t.id); setScreen(null); setBoxResult(null) }} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}><span style={{ fontSize: 18, filter: tab === t.id ? "none" : "grayscale(.5) opacity(.5)" }}>{t.ic}</span><span style={{ fontSize: 11, fontWeight: tab === t.id ? 700 : 500, color: tab === t.id ? C.primary : C.tl }}>{t.l}</span></div>)}
+                    {[{ id: "home", l: "Trang chủ", ic: "🏠" }, { id: "card", l: "Duyên Card", ic: "💳" }, { id: "box", l: "Duyên Box", ic: "🎁" }, { id: "shop", l: "Duyên Store", ic: "🛍️" }, { id: "profile", l: "Tôi", ic: "👤" }].map(t => <div key={t.id} onClick={() => { setTab(t.id); setScreen(null); setBoxResult(null); setSelectedBox(null) }} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}><span style={{ fontSize: 18, filter: tab === t.id ? "none" : "grayscale(.5) opacity(.5)" }}>{t.ic}</span><span style={{ fontSize: 11, fontWeight: tab === t.id ? 700 : 500, color: tab === t.id ? C.primary : C.tl }}>{t.l}</span></div>)}
                 </div>
 
                 {/* OVERLAYS */}
@@ -2617,13 +2820,57 @@
                         </div><Btn primary full onClick={() => { setScreen(null); setTab("home") }}>Về trang chủ</Btn></div></div></div>)
                 })()}
 
+                {screen === "boxCheckout" && selectedBox && <div style={FS}>{renderHead("Mở " + selectedBox.name)}
+                    <div style={{ flex: 1, overflow: "auto", padding: 14 }}>
+                        <div style={{ background: "#fff", borderRadius: 16, padding: 14, border: `1.5px solid ${selectedBox.color || C.gold}55`, marginBottom: 12 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                                <div style={{ width: 58, height: 58, borderRadius: 16, background: (selectedBox.color || C.gold) + "22", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30 }}>{selectedBox.emoji}</div>
+                                <div style={{ flex: 1 }}>
+                                    <div style={{ fontSize: 16, fontWeight: 900, color: C.brown }}>{selectedBox.name}</div>
+                                    <div style={{ fontSize: 12, color: C.tl, marginTop: 3 }}>{selectedBox.tagline}</div>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 5 }}>{I.coin(15)}<span style={{ fontSize: 16, fontWeight: 900, color: C.gold }}>{selectedBox.cost}</span><span style={{ fontSize: 11, color: C.tl }}>· giao 2–4h nếu shop còn hàng</span></div>
+                                </div>
+                            </div>
+                            <div style={{ fontSize: 12, color: C.text, lineHeight: 1.55, marginTop: 10, background: C.bg2, borderRadius: 10, padding: 10 }}>
+                                Duyên sẽ lọc sản phẩm trong Duyên Store theo giá trị box, tồn kho, shop phù hợp/gần địa chỉ nhận, rồi AI/fallback viết lời nhắn cá nhân hóa.
+                            </div>
+                        </div>
+                        {selectedBox.id === "emotion" && <div style={{ background: "#fff", borderRadius: 14, padding: 12, marginBottom: 10, border: "1px solid #EDE7E4" }}>
+                            <div style={{ fontSize: 13, fontWeight: 800, color: C.brown, marginBottom: 8 }}>Bạn muốn gửi cảm xúc nào?</div>
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                                {(selectedBox.moods || []).map(m => <div key={m} onClick={() => setBoxMood(m)} style={{ fontSize: 12, padding: "7px 9px", borderRadius: 20, cursor: "pointer", fontWeight: 700, color: boxMood === m ? "#fff" : C.brown, background: boxMood === m ? selectedBox.color : C.bg2, border: `1px solid ${boxMood === m ? selectedBox.color : "#EDE7E4"}` }}>{m}</div>)}
+                            </div>
+                        </div>}
+                        <div style={{ background: "#fff", borderRadius: 14, padding: 12, border: "1px solid #EDE7E4", marginBottom: 10 }}>
+                            <div style={{ fontSize: 13, fontWeight: 800, color: C.brown, marginBottom: 8 }}>Thông tin người nhận</div>
+                            <Inp label="Họ tên người nhận" value={shipName} onChange={setShipName} />
+                            <Inp label="SĐT người nhận" value={shipPhone} onChange={v => setShipPhone(v.replace(/\D/g, ""))} type="tel" maxLength={10} />
+                            <AddrPick city={shipCity} setCity={setShipCity} d={shipD} setD={setShipD} w={shipW} setW={setShipW} s={shipSt} setS={setShipSt} />
+                            <Inp label="Ghi chú cho shop (tuỳ chọn)" value={shipNote} onChange={setShipNote} placeholder="Ví dụ: gọi trước khi giao, viết thiệp..." rows={2} />
+                        </div>
+                        <Btn primary full onClick={confirmOpenDuyenBox} disabled={boxOpening || coins < selectedBox.cost}>{boxOpening ? "Đang mở..." : "Mở " + selectedBox.name}</Btn>
+                        <div style={{ fontSize: 11, color: C.tl, textAlign: "center", marginTop: 8, lineHeight: 1.5 }}>Daily không tạo đơn giao hàng. Các Box còn lại sẽ tạo đơn cho shop và shop nhận coin sau khi giao thành công.</div>
+                    </div>
+                </div>}
+
                 {(boxOpening || boxResult) && <div style={FS}>{renderHead("Mở Box")}<div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 20, textAlign: "center" }}>
-                    {boxOpening ? <><div style={{ fontSize: 66, animation: "shake 0.5s infinite" }}>{sData?.emoji}</div><div style={{ fontSize: 18, fontWeight: 800, marginTop: 12 }}>Đang mở...</div></>
-                        : <><div style={{ fontSize: 74, animation: "pulse 1.5s infinite" }}>{boxResult}</div><div style={{ fontSize: 20, fontWeight: 800, marginTop: 12 }}>Chúc mừng! 🎉</div><div style={{ fontSize: 18, fontWeight: 700, color: C.primary, marginTop: 8, background: C.ov, borderRadius: 12, padding: "10px 20px" }}>{boxResult}</div><Btn primary onClick={() => {
-                            // Order + confirmingOrder đã được tạo trong openBox → chỉ cần điều hướng
-                            setBoxResult(null);
-                            setScreen("confirmAddr");
-                        }} style={{ marginTop: 16 }}>Xác nhận địa chỉ nhận quà →</Btn></>}
+                    {boxOpening ? <><div style={{ fontSize: 66, animation: "shake 0.5s infinite" }}>{sData?.emoji}</div><div style={{ fontSize: 18, fontWeight: 800, marginTop: 12 }}>Đang mở...</div><div style={{ fontSize: 12, color: C.tl, marginTop: 6 }}>Duyên đang chọn sản phẩm phù hợp từ shop còn hàng...</div></>
+                        : (() => {
+                            const r = boxResult || {};
+                            const b = r.box || selectedBox || {};
+                            const p = r.selectedProduct || {};
+                            return <><div style={{ fontSize: 74, animation: "pulse 1.5s infinite" }}>{b.emoji || "🎁"}</div><div style={{ fontSize: 20, fontWeight: 800, marginTop: 12 }}>Đã mở {b.name || "Duyên Box"}!</div>
+                                <div style={{ fontSize: 15, fontWeight: 800, color: C.primary, marginTop: 10, background: C.ov, borderRadius: 12, padding: "10px 14px", width: "100%", boxSizing: "border-box" }}>{p.name || "Quà bí ẩn"}{p.variantLabel ? " · " + p.variantLabel : ""}</div>
+                                <div style={{ fontSize: 12, color: C.tl, marginTop: 5 }}>Shop: {p.shopName || "Duyên Store"} · Đơn #{r.order?.id}</div>
+                                {r.aiMessage && <div style={{ fontSize: 13, color: C.brown, lineHeight: 1.55, marginTop: 12, background: "#fff", borderRadius: 12, padding: 12, border: "1px solid #F0DCD0" }}>{r.aiMessage}</div>}
+                                <div style={{ fontSize: 10, color: r.aiSource === "gemini_2_5_flash" ? C.primary : C.tl, marginTop: 8 }}>{r.aiSource === "gemini_2_5_flash" ? "✨ Gemini đã cá nhân hóa lựa chọn này" : "⚙️ Đang dùng lựa chọn dự phòng"}</div>
+                                <div style={{ fontSize: 11, color: C.tl, marginTop: 8 }}>Shop sẽ chuẩn bị/giao hàng trong 2–4h nếu khu vực và tồn kho phù hợp. Trạng thái sẽ cập nhật trong Đơn hàng.</div>
+                                <Btn primary onClick={() => {
+                                    setBoxResult(null);
+                                    setSelectedBox(null);
+                                    setScreen("orders");
+                                }} style={{ marginTop: 16 }}>Xem đơn hàng →</Btn></>
+                        })()}
                 </div></div>}
 
                 {screen === "topup" && <div style={FS}>{renderHead("Nạp Coin")}<div style={{ flex: 1, overflow: "auto", padding: 14 }}>
@@ -2870,6 +3117,7 @@
                 })()}
 
                 <Toast_ msg={toast.msg} v={toast.v} />
+                <BusyOverlay_ msg={serverBusy.msg} v={serverBusy.count > 0} />
 
                 {/* TRỢ LÝ DUYÊN — Floating Bell (chỉ hiện khi đã login) */}
                 {authStep === "done" && !screen && (
